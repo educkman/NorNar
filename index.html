@@ -47,6 +47,9 @@ button.on { background: var(--accent); color: var(--accent-text); border-color: 
 .sheet h3 { font-size: 12px; color: var(--muted); text-transform: uppercase; margin: 14px 0 4px; }
 .sheet .wide { width: 100%; margin-top: 8px; }
 .sheet input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 16px; }
+.head-btns { display: flex; gap: 8px; }
+.share-msg { font-size: 13px; color: var(--muted); user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
+.share-msg:not(:empty) { margin-bottom: 8px; }
 .hit { display: block; width: 100%; text-align: left; margin-top: 6px; }
 .upd.ready { background: var(--ok); color: #fff; }
 </style>
@@ -54,8 +57,12 @@ button.on { background: var(--accent); color: var(--accent-text); border-color: 
 <body>
 <header>
   <h1>NorNår</h1>
-  <button id="settings-btn" aria-label="Innstillinger">⚙︎</button>
+  <div class="head-btns">
+    <button class="share-btn">Del</button>
+    <button id="settings-btn" aria-label="Innstillinger">⚙︎</button>
+  </div>
 </header>
+<div class="share-msg" aria-live="polite"></div>
 
 <nav class="chips" id="chips" aria-label="Ruter"></nav>
 <div class="seg">
@@ -73,6 +80,8 @@ button.on { background: var(--accent); color: var(--accent-text); border-color: 
     <div id="route-edit"></div>
     <h3>App</h3>
     <button class="wide" id="install-btn" hidden>Legg til på Hjem-skjerm</button>
+    <button class="wide share-btn">Del appen</button>
+    <div class="share-msg" aria-live="polite"></div>
     <button class="wide" id="theme-btn">Bytt lyst/mørkt</button>
     <button class="wide upd" id="upd-btn">Se etter oppdatering</button>
     <div class="sub" id="upd-msg" aria-live="polite"></div>
@@ -85,6 +94,7 @@ button.on { background: var(--accent); color: var(--accent-text); border-color: 
   <div class="card sheet" role="dialog" aria-label="Søk etter sted">
     <h2 id="search-title"></h2>
     <input id="q" type="search" placeholder="Adresse, stoppested eller bedrift" autocomplete="off">
+    <button class="wide" id="locate">📍 Bruk min posisjon</button>
     <div id="hits"></div>
     <button class="wide" id="search-cancel">Avbryt</button>
   </div>
@@ -243,27 +253,57 @@ function askPlace(title) {
 }
 function closeSearch(place) { $('search').hidden = true; clearTimeout(timer); searchSeq++; const done = pick; pick = null; done?.(place); }
 $('search-cancel').onclick = () => closeSearch(null);
+const toPlace = f => ({
+  name: f.properties.names.default, label: f.properties.names.display,
+  id: f.properties.layer === 'stopPlace' ? f.properties.id : undefined,
+  lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1],
+  km: f.properties.distance
+});
+async function geocode(path) {
+  const res = await fetch(`https://api.entur.io/geocoder/v3/${path}&lang=no`, { headers: CLIENT, signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error(res.status);
+  return (await res.json()).features.map(toPlace);
+}
+function showHits(list) {
+  hits = list;
+  $('hits').innerHTML = hits.map((h, i) => `<button class="hit" data-i="${i}">${esc(h.label)}<div class="sub">${h.id ? 'Stoppested' : 'Adresse / sted'}${h.km != null ? ` · ${Math.round(h.km * 1000)} m unna` : ''}</div></button>`).join('') || '<div class="note">Ingen treff.</div>';
+}
+const hitNote = text => { $('hits').innerHTML = `<div class="note">${text}</div>`; };
+
 $('q').oninput = () => {
   clearTimeout(timer);
   const q = $('q').value.trim(), mine = ++searchSeq;
   if (q.length < 3) { $('hits').innerHTML = ''; return; }
   timer = setTimeout(async () => {
     try {
-      const res = await fetch(`https://api.entur.io/geocoder/v3/autocomplete?q=${encodeURIComponent(q)}&limit=8&lang=no&lat=59.91&lon=10.75&radius=50`, { headers: CLIENT });
-      const json = await res.json();
-      if (mine !== searchSeq) return;
-      hits = json.features.map(f => ({
-        name: f.properties.names.default, label: f.properties.names.display,
-        id: f.properties.layer === 'stopPlace' ? f.properties.id : undefined,
-        lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1]
-      }));
-      $('hits').innerHTML = hits.map((h, i) => `<button class="hit" data-i="${i}">${esc(h.label)}<div class="sub">${h.id ? 'Stoppested' : 'Adresse / sted'}</div></button>`).join('') || '<div class="note">Ingen treff.</div>';
-    } catch (e) { if (mine === searchSeq) $('hits').innerHTML = '<div class="note">Søket feilet. Sjekk nettet.</div>'; }
+      const list = await geocode(`autocomplete?q=${encodeURIComponent(q)}&limit=8&lat=59.91&lon=10.75&radius=50`);
+      if (mine === searchSeq) showHits(list);
+    } catch (e) { if (mine === searchSeq) hitNote('Søket feilet. Sjekk nettet.'); }
   }, 300);
+};
+
+// Adresser og stoppesteder nær der du står
+$('locate').onclick = () => {
+  clearTimeout(timer);
+  const mine = ++searchSeq;
+  $('q').value = ''; $('q').blur();
+  if (!navigator.geolocation) return hitNote('Telefonen deler ikke posisjon. Skriv inn adressen.');
+  hitNote('Finner posisjonen din…');
+  navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+    if (mine !== searchSeq) return;
+    try {
+      const near = `reverse?lat=${coords.latitude}&lon=${coords.longitude}&radius=1`;
+      const [addresses, stops] = await Promise.all([geocode(`${near}&limit=3&layers=address`), geocode(`${near}&limit=5&layers=stopPlace`)]);
+      if (mine === searchSeq) showHits([...addresses, ...stops]);
+    } catch (e) { if (mine === searchSeq) hitNote('Søket feilet. Sjekk nettet.'); }
+  }, err => {
+    if (mine !== searchSeq) return;
+    hitNote(err.code === 1 ? 'Appen får ikke bruke posisjonen din. Tillat posisjon i telefonens innstillinger, eller skriv inn adressen.' : 'Fant ikke posisjonen. Prøv igjen, eller skriv inn adressen.');
+  }, { enableHighAccuracy: true, maximumAge: 60000, timeout: 15000 });
 };
 $('hits').onclick = e => {
   const b = e.target.closest('.hit'); if (!b) return;
-  const { label, ...place } = hits[+b.dataset.i]; closeSearch(place);
+  const { label, km, ...place } = hits[+b.dataset.i]; closeSearch(place);
 };
 
 async function newRoute() {
@@ -302,6 +342,18 @@ $('settings-close').onclick = () => { $('settings').hidden = true; };
 const setTheme = dark => document.documentElement.classList.toggle('dark', dark);
 setTheme(store.get('nornar.theme') ? store.get('nornar.theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
 $('theme-btn').onclick = () => { const d = !document.documentElement.classList.contains('dark'); setTheme(d); store.set('nornar.theme', d ? 'dark' : 'light'); };
+
+// ---------- Del lenken ----------
+// Åpner delingsarket på telefonen. Der det ikke finnes, kopieres lenken i stedet.
+const SHARE = { title: 'NorNår', text: 'NorNår viser når du må gå for å rekke jobben, og veien hjem:', url: 'https://educkman.github.io/NorNar/' };
+async function shareApp() {
+  const say = t => document.querySelectorAll('.share-msg').forEach(e => { e.textContent = t; });
+  say('');
+  if (navigator.share) try { await navigator.share(SHARE); return; } catch (e) { if (e?.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(`${SHARE.text} ${SHARE.url}`); say('Lenken er kopiert. Lim den inn i en melding.'); }
+  catch (e) { say(`Kopier denne lenken: ${SHARE.url}`); }
+}
+document.querySelectorAll('.share-btn').forEach(b => { b.onclick = shareApp; });
 
 // ---------- Oppdatering av appen ----------
 const loaded = new Date(document.lastModified).getTime();
