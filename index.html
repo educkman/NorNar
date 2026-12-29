@@ -3,7 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pendler</title>
+<title>NorNår</title>
+<meta name="apple-mobile-web-app-title" content="NorNår">
+<meta name="theme-color" content="#111111">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: system-ui, sans-serif; background: #fff; color: #1a1a1a; font-size: 14px; padding: 12px; transition: background 0.2s, color 0.2s; }
@@ -63,6 +67,13 @@ body.dark .section-divider { border-color: rgba(255,255,255,0.08); }
 .refresh-btn { font-size: 11px; padding: 4px 10px; border-radius: 8px; border: 0.5px solid rgba(0,0,0,0.2); background: transparent; color: #666; cursor: pointer; }
 body.dark .refresh-btn { border-color: rgba(255,255,255,0.2); color: #aaa; }
 
+.settings-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+.settings-bg[hidden] { display: none; }
+.settings { width: 100%; max-width: 340px; }
+.settings .dm-btn { width: 100%; margin-top: 8px; padding: 10px; font-size: 13px; }
+.settings .dm-btn.ready { background: #007A3D; color: #fff; border-color: #007A3D; }
+.upd-msg { font-size: 12px; color: #888; margin-top: 8px; }
+
 .loading { color: #aaa; font-size: 12px; padding: 6px 0; }
 
 /* Mobile tweaks */
@@ -80,7 +91,11 @@ body.dark .refresh-btn { border-color: rgba(255,255,255,0.2); color: #aaa; }
 
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
   <div style="font-size:22px;font-weight:600;letter-spacing:-0.5px;">NorNår</div>
-  <button class="dm-btn" id="dm-toggle" onclick="toggleDark()">Mørk</button>
+  <div class="controls">
+    <button class="dm-btn" id="install-btn" hidden>+ Hjem-skjerm</button>
+    <button class="dm-btn" id="dm-toggle" onclick="toggleDark()">Mørk</button>
+    <button class="dm-btn" id="settings-btn" aria-label="Innstillinger">⚙︎</button>
+  </div>
 </div>
 
 <div class="weather-grid" id="weather-grid">
@@ -106,6 +121,15 @@ body.dark .refresh-btn { border-color: rgba(255,255,255,0.2); color: #aaa; }
   <div class="refresh-row">
     <span class="refresh-text" id="refresh-time">–</span>
     <button class="refresh-btn" onclick="loadAll()">Oppdater</button>
+  </div>
+</div>
+
+<div class="settings-bg" id="settings" hidden>
+  <div class="card settings" role="dialog" aria-label="Innstillinger">
+    <div class="top-bar-title">Innstillinger</div>
+    <button class="dm-btn" id="upd-btn">Se etter oppdatering</button>
+    <div class="upd-msg" id="upd-msg" aria-live="polite"></div>
+    <button class="dm-btn" id="settings-close">Lukk</button>
   </div>
 </div>
 
@@ -247,5 +271,60 @@ detectDir();
 loadAll();
 setInterval(loadAll, 60000);
 </script>
+<script>
+// Oppdatering: sammenligner tidspunktet siden ble publisert med det som ligger på serveren nå
+(function () {
+  const loaded = new Date(document.lastModified).getTime();
+  const version = 'Versjon ' + new Date(loaded).toLocaleString('no-NO', { dateStyle: 'short', timeStyle: 'short' });
+  const $ = id => document.getElementById(id);
+  let ready = false, busy = false, last = 0;
+
+  function show(msg) {
+    $('upd-btn').textContent = busy ? 'Et øyeblikk…' : ready ? 'Oppdater nå' : 'Se etter oppdatering';
+    $('upd-btn').disabled = busy;
+    $('upd-btn').classList.toggle('ready', ready);
+    $('settings-btn').textContent = ready ? '⚙︎ Ny' : '⚙︎';
+    if (msg !== undefined) $('upd-msg').textContent = msg;
+  }
+
+  async function check() {
+    last = Date.now();
+    const r = await fetch('index.html?u=' + Date.now(), { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error(r.status);
+    const server = Date.parse(r.headers.get('Last-Modified'));
+    return server > loaded + 1000;
+  }
+
+  async function update() {
+    // Hent ferske kopier inn i nettleserens cache før siden lastes på nytt
+    for (const url of [location.href, 'install-prompt.js']) {
+      const r = await fetch(url, { cache: 'reload' });
+      if (!r.ok) throw new Error(r.status);
+      await r.text();
+    }
+    location.reload();
+  }
+
+  $('upd-btn').onclick = async () => {
+    busy = true; show(ready ? 'Oppdaterer…' : 'Ser etter ny versjon…');
+    try {
+      if (ready) return await update();
+      ready = await check();
+      busy = false; show(ready ? 'En ny versjon er klar.' : 'Du har nyeste versjon. ' + version);
+    } catch (e) {
+      busy = false; show('Ingen forbindelse. Prøv igjen når du er på nett.');
+    }
+  };
+  $('settings-btn').onclick = () => { $('settings').hidden = false; show(ready ? 'En ny versjon er klar.' : version); };
+  $('settings-close').onclick = () => { $('settings').hidden = true; };
+  $('settings').onclick = e => { if (e.target === $('settings')) $('settings').hidden = true; };
+
+  // Se etter ny versjon ved oppstart, og når appen hentes frem igjen
+  const quiet = () => check().then(n => { if (n) { ready = true; show('En ny versjon er klar.'); } }).catch(() => {});
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !ready && !busy && Date.now() - last > 15 * 60e3) quiet(); });
+  quiet();
+})();
+</script>
+<script src="install-prompt.js"></script>
 </body>
 </html>
