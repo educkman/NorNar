@@ -2,7 +2,7 @@
 <html lang="no">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>NorNår</title>
 <meta name="apple-mobile-web-app-title" content="NorNår">
 <meta name="theme-color" content="#111111">
@@ -10,320 +10,343 @@
 <link rel="manifest" href="manifest.json">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, sans-serif; background: #fff; color: #1a1a1a; font-size: 14px; padding: 12px; transition: background 0.2s, color 0.2s; }
-body.dark { background: #111; color: #e8e8e8; }
-
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
-
-.card { background: #fff; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 12px; padding: 12px 14px; }
-body.dark .card { background: #1e1e1e; border-color: rgba(255,255,255,0.1); }
-
-.weather-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-.card-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
-.weather-temp { font-size: 26px; font-weight: 500; }
-.weather-desc { font-size: 12px; color: #888; margin-top: 2px; }
-.weather-details { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; font-size: 11px; color: #888; }
-
-.top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
-.top-bar-title { font-size: 13px; font-weight: 500; }
-.controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-
-.toggle-btn { font-size: 12px; padding: 5px 12px; border-radius: 8px; border: 0.5px solid rgba(0,0,0,0.25); background: transparent; color: #666; cursor: pointer; white-space: nowrap; }
-.toggle-btn.active { background: #f0f0f0; color: #1a1a1a; font-weight: 500; border-color: rgba(0,0,0,0.35); }
-body.dark .toggle-btn { border-color: rgba(255,255,255,0.2); color: #aaa; }
-body.dark .toggle-btn.active { background: #2a2a2a; color: #e8e8e8; border-color: rgba(255,255,255,0.35); }
-
-.dm-btn { font-size: 12px; padding: 5px 12px; border-radius: 8px; border: 0.5px solid rgba(0,0,0,0.25); background: transparent; color: #555; cursor: pointer; }
-body.dark .dm-btn { border-color: rgba(255,255,255,0.2); color: #ccc; background: #2a2a2a; }
-
-.dep-table { width: 100%; border-collapse: collapse; }
-.dep-table th { font-size: 11px; color: #888; font-weight: 400; text-align: left; padding: 3px 0; border-bottom: 0.5px solid rgba(0,0,0,0.1); }
-body.dark .dep-table th { color: #666; border-color: rgba(255,255,255,0.08); }
-.dep-table td { padding: 7px 0; border-bottom: 0.5px solid rgba(0,0,0,0.06); font-size: 13px; vertical-align: middle; }
-body.dark .dep-table td { border-color: rgba(255,255,255,0.05); }
-.dep-table tr:last-child td { border-bottom: none; }
-
-.line-badge { display: inline-block; font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 4px; }
-.badge-tbane-1 { background: #005EB8; color: #fff; }
-.badge-tbane-2 { background: #F07800; color: #fff; }
-.badge-tbane-3 { background: #8B2FC9; color: #fff; }
-.badge-tbane-4 { background: #003087; color: #fff; }
-.badge-tbane-5 { background: #007A3D; color: #fff; }
-.badge-tbane { background: #005EB8; color: #fff; }
-.badge-vy { background: #e8413c; color: #fff; }
-
-.dep-time { font-weight: 500; }
-.dep-delay { font-size: 11px; color: #c0392b; margin-left: 3px; }
-.dep-platform { font-size: 11px; color: #888; }
-
-.leg-header { font-size: 12px; font-weight: 500; color: #888; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
-body.dark .leg-header { color: #666; }
-
-.section-divider { margin: 10px 0 8px; border-top: 0.5px solid rgba(0,0,0,0.08); padding-top: 10px; }
-body.dark .section-divider { border-color: rgba(255,255,255,0.08); }
-
-.refresh-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
-.refresh-text { font-size: 11px; color: #aaa; }
-.refresh-btn { font-size: 11px; padding: 4px 10px; border-radius: 8px; border: 0.5px solid rgba(0,0,0,0.2); background: transparent; color: #666; cursor: pointer; }
-body.dark .refresh-btn { border-color: rgba(255,255,255,0.2); color: #aaa; }
-
-.settings-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
-.settings-bg[hidden] { display: none; }
-.settings { width: 100%; max-width: 340px; }
-.settings .dm-btn { width: 100%; margin-top: 8px; padding: 10px; font-size: 13px; }
-.settings .dm-btn.ready { background: #007A3D; color: #fff; border-color: #007A3D; }
-.upd-msg { font-size: 12px; color: #888; margin-top: 8px; }
-
-.loading { color: #aaa; font-size: 12px; padding: 6px 0; }
-
-/* Mobile tweaks */
-@media (max-width: 480px) {
-  body { padding: 8px; }
-  .weather-temp { font-size: 22px; }
-  .dep-table th:nth-child(4), .dep-table td:nth-child(4) { display: none; }
-  .controls { gap: 4px; }
-  .toggle-btn, .dm-btn { font-size: 11px; padding: 4px 10px; }
-}
+:root { --bg:#f4f5f7; --card:#fff; --text:#1a1a1a; --muted:#6d7480; --line:rgba(0,0,0,.12); --accent:#0f1b2d; --accent-text:#fff; --warn:#a85d00; --bad:#c0392b; --ok:#007A3D; }
+:root.dark { --bg:#0f1115; --card:#1b1e24; --text:#eceef2; --muted:#9aa1ad; --line:rgba(255,255,255,.14); --accent:#f9d77a; --accent-text:#111; --warn:#ffb454; --bad:#ff7b6b; --ok:#3fc47a; }
+body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 15px; padding: 12px; padding-top: calc(12px + env(safe-area-inset-top)); max-width: 560px; margin: 0 auto; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 8px 14px; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+h1 { font-size: 24px; letter-spacing: -.5px; }
+.chips { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; padding-bottom: 2px; }
+.chips button { white-space: nowrap; border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.route { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.weather { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.weather .card { padding: 8px 12px; font-size: 13px; color: var(--muted); }
+.weather b { display: block; color: var(--text); font-size: 17px; }
+.trip { display: block; width: 100%; text-align: left; margin-bottom: 8px; border-radius: 14px; padding: 12px 14px; }
+.row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.go { font-size: 18px; font-weight: 700; }
+.times { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.legs { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 8px; }
+.badge { font-size: 12px; font-weight: 600; padding: 3px 7px; border-radius: 5px; white-space: nowrap; }
+.walk { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 13px; }
+.leg { display: grid; grid-template-columns: 46px 1fr; gap: 8px; padding: 5px 0; }
+.sub { color: var(--muted); font-size: 12px; }
+.warn { color: var(--warn); }
+.bad { color: var(--bad); font-weight: 700; }
+.note { color: var(--muted); font-size: 13px; padding: 10px 2px; }
+.foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+.sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 10; display: flex; align-items: flex-start; justify-content: center; padding: calc(16px + env(safe-area-inset-top)) 12px 16px; }
+[hidden] { display: none !important; }
+.sheet { width: 100%; max-width: 420px; max-height: 100%; overflow: auto; }
+.sheet h2 { font-size: 17px; margin-bottom: 8px; }
+.sheet h3 { font-size: 12px; color: var(--muted); text-transform: uppercase; margin: 14px 0 4px; }
+.sheet .wide { width: 100%; margin-top: 8px; }
+.sheet input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 16px; }
+.hit { display: block; width: 100%; text-align: left; margin-top: 6px; }
+.upd.ready { background: var(--ok); color: #fff; }
 </style>
 </head>
 <body>
-<h2 class="sr-only">Oslo pendler-dashboard: vær, avgangstavle og forsinkelser</h2>
+<header>
+  <h1>NorNår</h1>
+  <button id="settings-btn" aria-label="Innstillinger">⚙︎</button>
+</header>
 
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-  <div style="font-size:22px;font-weight:600;letter-spacing:-0.5px;">NorNår</div>
-  <div class="controls">
-    <button class="dm-btn" id="install-btn" hidden>+ Hjem-skjerm</button>
-    <button class="dm-btn" id="dm-toggle" onclick="toggleDark()">Mørk</button>
-    <button class="dm-btn" id="settings-btn" aria-label="Innstillinger">⚙︎</button>
+<nav class="chips" id="chips" aria-label="Ruter"></nav>
+<div class="seg">
+  <button id="to-work">Til jobb</button>
+  <button id="to-home">Hjem</button>
+</div>
+<div class="route" id="route-text"></div>
+<div class="weather" id="weather"></div>
+<main id="trips" aria-live="polite"><div class="note">Henter reiser…</div></main>
+<div class="foot"><span id="updated"></span><button id="refresh">Oppdater</button></div>
+
+<div class="sheet-bg" id="settings" hidden>
+  <div class="card sheet" role="dialog" aria-label="Innstillinger">
+    <h2>Innstillinger</h2>
+    <div id="route-edit"></div>
+    <h3>App</h3>
+    <button class="wide" id="install-btn" hidden>Legg til på Hjem-skjerm</button>
+    <button class="wide" id="theme-btn">Bytt lyst/mørkt</button>
+    <button class="wide upd" id="upd-btn">Se etter oppdatering</button>
+    <div class="sub" id="upd-msg" aria-live="polite"></div>
+    <div class="sub">Stedene dine lagres bare på denne telefonen.</div>
+    <button class="wide on" id="settings-close">Lukk</button>
   </div>
 </div>
 
-<div class="weather-grid" id="weather-grid">
-  <div class="card" id="weather-skoppum">
-    <div class="card-label">Skoppum</div>
-    <div class="loading">Laster…</div>
-  </div>
-  <div class="card" id="weather-oslo">
-    <div class="card-label">Oslo</div>
-    <div class="loading">Laster…</div>
-  </div>
-</div>
-
-<div class="card">
-  <div class="top-bar">
-    <div class="top-bar-title">Avgangstavle</div>
-    <div class="controls">
-      <button class="toggle-btn active" id="btn-morning" onclick="setDir('morning')">Til jobb</button>
-      <button class="toggle-btn" id="btn-evening" onclick="setDir('evening')">Hjem</button>
-    </div>
-  </div>
-  <div id="departures-content"><div class="loading">Laster avganger…</div></div>
-  <div class="refresh-row">
-    <span class="refresh-text" id="refresh-time">–</span>
-    <button class="refresh-btn" onclick="loadAll()">Oppdater</button>
-  </div>
-</div>
-
-<div class="settings-bg" id="settings" hidden>
-  <div class="card settings" role="dialog" aria-label="Innstillinger">
-    <div class="top-bar-title">Innstillinger</div>
-    <button class="dm-btn" id="upd-btn">Se etter oppdatering</button>
-    <div class="upd-msg" id="upd-msg" aria-live="polite"></div>
-    <button class="dm-btn" id="settings-close">Lukk</button>
+<div class="sheet-bg" id="search" hidden>
+  <div class="card sheet" role="dialog" aria-label="Søk etter sted">
+    <h2 id="search-title"></h2>
+    <input id="q" type="search" placeholder="Adresse, stoppested eller bedrift" autocomplete="off">
+    <div id="hits"></div>
+    <button class="wide" id="search-cancel">Avbryt</button>
   </div>
 </div>
 
 <script>
-const STOPS = {
-  lindeberg: 'NSR:StopPlace:58243',
-  nationalteateret_tbane: 'NSR:StopPlace:58366',
-  oslo_s: 'NSR:StopPlace:59872',
-  nationalteateret_train: 'NSR:StopPlace:4081',
-  skoppum: 'NSR:StopPlace:58873'
+const CLIENT = { 'ET-Client-Name': 'kepos-nornar' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 };
-const WEATHER_LOCS = [
-  { id: 'weather-skoppum', lat: 59.418, lon: 10.432, label: 'Skoppum' },
-  { id: 'weather-oslo', lat: 59.914, lon: 10.733, label: 'Oslo' }
-];
-const WMO = {0:'Klarvær',1:'Nesten klart',2:'Delvis skyet',3:'Overskyet',45:'Tåke',48:'Rimtåke',51:'Yr',53:'Yr',55:'Yr',61:'Lett regn',63:'Regn',65:'Kraftig regn',71:'Lett snø',73:'Snø',75:'Kraftig snø',77:'Snøkorn',80:'Regnbyger',81:'Regnbyger',82:'Kraftige regnbyger',85:'Snøbyger',86:'Kraftige snøbyger',95:'Tordenvær',96:'Tordenvær m/hagl',99:'Tordenvær m/hagl'};
 
-let direction = (new Date().getHours() >= 5 && new Date().getHours() < 13) ? 'morning' : 'evening';
-let locationDetected = false;
+// Startverdier. Alt kan endres i appen.
+const DEFAULTS = { active: 0, routes: [{
+  name: 'ABB Fornebu',
+  home: { name: 'Lindeberg', id: 'NSR:StopPlace:58222', lat: 59.93292, lon: 10.881797 },
+  work: { name: 'Snarøyveien 30', lat: 59.899283, lon: 10.627377 }
+}] };
+let data;
+try { data = JSON.parse(store.get('nornar.v1')); } catch (e) {}
+if (!data || !data.routes || !data.routes.length) data = JSON.parse(JSON.stringify(DEFAULTS));
+const save = () => store.set('nornar.v1', JSON.stringify(data));
+const route = () => data.routes[data.active] || data.routes[0];
 
-function toggleDark() {
-  const dark = document.body.classList.toggle('dark');
-  document.getElementById('dm-toggle').textContent = dark ? 'Lys' : 'Mørk';
+const hm = t => new Date(t).toLocaleTimeString('no-NO', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Oslo' });
+const mins = (a, b) => Math.max(1, Math.round((new Date(b) - new Date(a)) / 60000));
+
+let direction = new Date().getHours() >= 3 && new Date().getHours() < 12 ? 'work' : 'home';
+let trips = null, open = -1, seq = 0;
+
+// ---------- Reiser ----------
+const loc = p => p.id ? `{place:${JSON.stringify(p.id)} name:${JSON.stringify(p.name)}}`
+  : `{coordinates:{latitude:${+p.lat} longitude:${+p.lon}} name:${JSON.stringify(p.name)}}`;
+
+async function loadTrips() {
+  const mine = ++seq, r = route();
+  const from = direction === 'work' ? r.home : r.work;
+  const to = direction === 'work' ? r.work : r.home;
+  const query = `{trip(from:${loc(from)} to:${loc(to)} numTripPatterns:6){tripPatterns{expectedStartTime expectedEndTime legs{mode aimedStartTime expectedStartTime expectedEndTime realtime line{publicCode presentation{colour textColour}} fromPlace{name quay{publicCode}} toPlace{name} fromEstimatedCall{cancellation destinationDisplay{frontText}} situations{summary{value language}}}}}}`;
+  try {
+    const res = await fetch('https://api.entur.io/journey-planner/v3/graphql', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...CLIENT },
+      body: JSON.stringify({ query }), signal: AbortSignal.timeout(20000)
+    });
+    const json = await res.json();
+    if (mine !== seq) return;
+    if (!json.data) throw new Error('no data');
+    trips = json.data.trip.tripPatterns;
+    $('updated').textContent = 'Oppdatert ' + hm(Date.now());
+    renderTrips();
+  } catch (e) {
+    if (mine !== seq) return;
+    if (trips) $('updated').textContent = 'Fikk ikke oppdatert. Viser forrige svar.';
+    else $('trips').innerHTML = '<div class="note">Kunne ikke hente reiser. Sjekk nettet og trykk Oppdater.</div>';
+  }
 }
-if (matchMedia('(prefers-color-scheme: dark)').matches) toggleDark();
 
-function setDir(d, skipDeps) {
-  direction = d;
-  document.getElementById('btn-morning').classList.toggle('active', d === 'morning');
-  document.getElementById('btn-evening').classList.toggle('active', d === 'evening');
-  const grid = document.getElementById('weather-grid');
-  const s = document.getElementById('weather-skoppum');
-  const o = document.getElementById('weather-oslo');
-  if (d === 'morning') { grid.insertBefore(s, o); } else { grid.insertBefore(o, s); }
-  if (!skipDeps) loadDepartures();
+const MODE = { bus: ['Buss','#E60000'], metro: ['T','#EC700C'], tram: ['Trikk','#0B91EF'], rail: ['Tog','#003087'], water: ['Båt','#682C88'], coach: ['Buss','#75A300'] };
+function badge(l) {
+  const [word, fallback] = MODE[l.mode] || [l.mode, '#555'];
+  const p = l.line?.presentation || {};
+  const hex = (v, d) => /^[0-9a-f]{6}$/i.test(v || '') ? '#' + v : d;
+  return `<span class="badge" style="background:${hex(p.colour, fallback)};color:${hex(p.textColour, '#fff')}">${esc(word)} ${esc(l.line?.publicCode)}</span>`;
+}
+const notices = l => [...new Set((l.situations || []).map(s => (s.summary.find(x => x.language === 'no') || s.summary[0])?.value).filter(Boolean))];
+const cancelled = l => l.fromEstimatedCall?.cancellation;
+
+function legDetail(l) {
+  if (l.mode === 'foot') return `<div class="leg"><span>${hm(l.expectedStartTime)}</span><span class="sub">Gå ${mins(l.expectedStartTime, l.expectedEndTime)} min til ${esc(l.toPlace.name === 'Destination' ? 'målet' : l.toPlace.name)}</span></div>`;
+  const late = Math.round((new Date(l.expectedStartTime) - new Date(l.aimedStartTime)) / 60000);
+  const quay = l.fromPlace.quay?.publicCode;
+  return `<div class="leg"><span>${hm(l.expectedStartTime)}</span><span>${badge(l)} ${esc(l.fromEstimatedCall?.destinationDisplay?.frontText)}
+    <div class="sub">Fra ${esc(l.fromPlace.name)}${quay ? ', plattform ' + esc(quay) : ''} → ${esc(l.toPlace.name)} ${hm(l.expectedEndTime)}</div>
+    ${late >= 2 ? `<div class="warn">Forsinket ${late} min</div>` : ''}${cancelled(l) ? '<div class="bad">INNSTILT</div>' : ''}
+    ${notices(l).map(n => `<div class="sub warn">⚠ ${esc(n)}</div>`).join('')}</span></div>`;
 }
 
-function detectDir() {
+function renderTrips() {
+  if (!trips) return;
+  const now = Date.now();
+  const list = trips.filter(t => new Date(t.expectedStartTime) > now - 60000);
+  $('trips').innerHTML = list.map((t, i) => {
+    const wait = Math.round((new Date(t.expectedStartTime) - now) / 60000);
+    const verb = t.legs[0].mode === 'foot' ? 'Gå' : 'Avgang';
+    const go = wait <= 0 ? verb + ' nå' : wait < 60 ? `${verb} om ${wait} min` : `${verb} ${hm(t.expectedStartTime)}`;
+    const flags = (t.legs.some(cancelled) ? ' <span class="bad">INNSTILT</span>' : '') + (t.legs.some(l => notices(l).length) ? ' <span class="warn">⚠</span>' : '');
+    const legs = t.legs.map(l => l.mode === 'foot' ? `<span class="walk">🚶 ${mins(l.expectedStartTime, l.expectedEndTime)}</span>` : badge(l)).join('<span class="sub">›</span>');
+    return `<button class="trip" data-i="${i}" aria-expanded="${open === i}">
+      <div class="row"><span class="go">${go}${flags}</span><span class="times">${hm(t.expectedStartTime)} – ${hm(t.expectedEndTime)} · ${mins(t.expectedStartTime, t.expectedEndTime)} min</span></div>
+      <div class="legs">${legs}</div>
+      ${open === i ? `<div class="details">${t.legs.map(legDetail).join('')}</div>` : ''}
+    </button>`;
+  }).join('') || '<div class="note">Ingen reiser funnet akkurat nå.</div>';
+}
+$('trips').onclick = e => {
+  const b = e.target.closest('.trip'); if (!b) return;
+  open = open === +b.dataset.i ? -1 : +b.dataset.i; renderTrips();
+};
+
+// ---------- Vær ----------
+const WMO = {0:'Klarvær',1:'Nesten klart',2:'Delvis skyet',3:'Overskyet',45:'Tåke',48:'Rimtåke',51:'Yr',53:'Yr',55:'Yr',56:'Underkjølt yr',57:'Underkjølt yr',61:'Lett regn',63:'Regn',65:'Kraftig regn',66:'Underkjølt regn',67:'Underkjølt regn',71:'Lett snø',73:'Snø',75:'Kraftig snø',77:'Snøkorn',80:'Regnbyger',81:'Regnbyger',82:'Kraftige regnbyger',85:'Snøbyger',86:'Kraftige snøbyger',95:'Tordenvær',96:'Tordenvær m/hagl',99:'Tordenvær m/hagl'};
+const weatherCache = {};
+async function loadWeather() {
+  const r = route(), places = direction === 'work' ? [r.home, r.work] : [r.work, r.home];
+  const key = places.map(p => p.lat.toFixed(3) + ',' + p.lon.toFixed(3)).join(';');
+  let hit = weatherCache[key];
+  if (!hit || Date.now() - hit.at > 15 * 60e3) {
+    try {
+      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${places.map(p => p.lat).join(',')}&longitude=${places.map(p => p.lon).join(',')}&current=temperature_2m,precipitation,windspeed_10m,weathercode&wind_speed_unit=ms&timezone=Europe/Oslo`, { signal: AbortSignal.timeout(15000) });
+      const json = await res.json();
+      if (!Array.isArray(json)) throw new Error('no weather');
+      hit = weatherCache[key] = { at: Date.now(), now: json.map(j => j.current) };
+    } catch (e) { $('weather').innerHTML = ''; return; }
+  }
+  if (route() !== r) return;
+  $('weather').innerHTML = hit.now.map((c, i) => `<div class="card">${esc(places[i].name)}<b>${Math.round(c.temperature_2m)}° ${esc(WMO[c.weathercode] || '')}</b>${c.precipitation} mm · ${Math.round(c.windspeed_10m)} m/s</div>`).join('');
+}
+
+// ---------- Visning ----------
+function render() {
+  const r = route();
+  $('chips').innerHTML = data.routes.map((x, i) => `<button data-i="${i}" class="${i === data.active ? 'on' : ''}">${esc(x.name)}</button>`).join('') + '<button data-new="1">+ Ny rute</button>';
+  $('to-work').classList.toggle('on', direction === 'work');
+  $('to-home').classList.toggle('on', direction === 'home');
+  $('route-text').textContent = direction === 'work' ? `${r.home.name} → ${r.work.name}` : `${r.work.name} → ${r.home.name}`;
+}
+function reload() { trips = null; open = -1; render(); $('trips').innerHTML = '<div class="note">Henter reiser…</div>'; loadTrips(); loadWeather(); }
+$('chips').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.new) return newRoute();
+  data.active = +b.dataset.i; save(); reload(); detectDirection();
+};
+$('to-work').onclick = () => { direction = 'work'; chosen = true; reload(); };
+$('to-home').onclick = () => { direction = 'home'; chosen = true; reload(); };
+$('refresh').onclick = () => { loadTrips(); loadWeather(); };
+
+// Er du nærme jobben, vises veien hjem, og omvendt
+let chosen = false;
+function detectDirection() {
   if (!navigator.geolocation) return;
   navigator.geolocation.getCurrentPosition(pos => {
-    if (locationDetected) return;
-    locationDetected = true;
-    setDir(pos.coords.latitude < 59.65 ? 'evening' : 'morning', true);
-    loadDepartures();
-  }, () => {});
+    if (chosen) return;
+    const km = p => Math.hypot((p.lat - pos.coords.latitude) * 111, (p.lon - pos.coords.longitude) * 56);
+    const r = route(), d = km(r.work) < 1.5 ? 'home' : km(r.home) < 1.5 ? 'work' : null;
+    if (d && d !== direction) { direction = d; reload(); }
+  }, () => {}, { maximumAge: 120000, timeout: 10000 });
 }
 
-async function fetchWeather(loc) {
-  const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,precipitation,windspeed_10m,weathercode&wind_speed_unit=ms&timezone=Europe/Oslo`);
-  const d = await r.json(); const c = d.current;
-  document.getElementById(loc.id).innerHTML = `
-    <div class="card-label">${loc.label}</div>
-    <div class="weather-temp">${Math.round(c.temperature_2m)}°C</div>
-    <div class="weather-desc">${WMO[c.weathercode] || '–'}</div>
-    <div class="weather-details"><span>${c.precipitation} mm</span><span>${Math.round(c.windspeed_10m)} m/s</span></div>`;
+// ---------- Søk og ruter ----------
+let pick = null, timer, hits = [], searchSeq = 0;
+function askPlace(title) {
+  $('search-title').textContent = title; $('q').value = ''; $('hits').innerHTML = ''; $('search').hidden = false; $('q').focus();
+  return new Promise(done => { pick = done; });
 }
-
-async function fetchDeps(stopId, destFilter, limit) {
-  const q = `{stopPlace(id:"${stopId}"){estimatedCalls(timeRange:7200,numberOfDepartures:20){realtime expectedDepartureTime aimedDepartureTime destinationDisplay{frontText} serviceJourney{line{publicCode}} quay{name}}}}`;
-  const r = await fetch('https://api.entur.io/journey-planner/v3/graphql', {
-    method: 'POST', headers: {'Content-Type':'application/json','ET-Client-Name':'pendler-dashboard'},
-    body: JSON.stringify({query: q})
-  });
-  const d = await r.json();
-  let calls = d?.data?.stopPlace?.estimatedCalls || [];
-  if (destFilter) calls = calls.filter(c => destFilter.some(f => (c.destinationDisplay?.frontText||'').toLowerCase().includes(f.toLowerCase())));
-  return calls.slice(0, limit||4);
-}
-
-function fmtTime(iso) { return iso ? new Date(iso).toLocaleTimeString('no-NO',{hour:'2-digit',minute:'2-digit'}) : '–'; }
-function delay(a,e) { return a&&e ? Math.round((new Date(e)-new Date(a))/60000) : 0; }
-
-function tbaneClass(lineCode) {
-  const n = (lineCode || '').replace(/\D/g,'');
-  return `badge-tbane-${n}` in document.createElement('span').style ? `badge-tbane-${n}` : 'badge-tbane';
-}
-
-function renderLeg(deps, badgeClass, badge, from, to) {
-  const isTbane = badgeClass === 'badge-tbane';
-  if (!deps.length) return `<div class="leg-header"><span class="line-badge ${badgeClass}">${badge}</span>${from} → ${to}</div><div class="loading">Ingen avganger</div>`;
-  let h = `<div class="leg-header"><span class="line-badge ${badgeClass}">${badge}</span>${from} → ${to}</div>`;
-  h += `<table class="dep-table"><thead><tr><th>Linje</th><th>Retning</th><th>Tid</th><th>Spor</th></tr></thead><tbody>`;
-  deps.forEach(d => {
-    const dl = delay(d.aimedDepartureTime, d.expectedDepartureTime);
-    const lineCode = d.serviceJourney?.line?.publicCode || '–';
-    const rowBadge = isTbane ? `badge-tbane-${lineCode}` : badgeClass;
-    h += `<tr>
-      <td><span class="line-badge ${rowBadge}">${lineCode}</span></td>
-      <td>${d.destinationDisplay?.frontText||'–'}</td>
-      <td><span class="dep-time">${fmtTime(d.expectedDepartureTime)}</span>${dl>=2?`<span class="dep-delay">+${dl}m</span>`:''}</td>
-      <td><span class="dep-platform">${d.quay?.name||'–'}</span></td>
-    </tr>`;
-  });
-  h += `</tbody></table>`;
-  return h;
-}
-
-async function loadDepartures() {
-  const el = document.getElementById('departures-content');
-  el.innerHTML = '<div class="loading">Laster avganger…</div>';
-  try {
-    let html = '';
-    if (direction === 'morning') {
-      // Morning: Lindeberg T-bane to Nationalteateret, then RE11 toward Skien/Skoppum southbound → WRONG direction
-      // Correct: Lindeberg → Nationalteateret (T-bane), then Nationalteateret → Skoppum (RE11 toward Skien)
-      const [tb, vy] = await Promise.all([
-        fetchDeps(STOPS.lindeberg, null, 4),
-        fetchDeps(STOPS.oslo_s, ['Skien','Tønsberg','Sandefjord','Larvik','Porsgrunn'], 4)
-      ]);
-      html = renderLeg(tb,'badge-tbane','T-bane','Lindeberg','Nationalteateret');
-      html += `<div class="section-divider"></div>`;
-      html += renderLeg(vy,'badge-vy','RE11','Oslo S','Skoppum');
-    } else {
-      // Evening: Skoppum → Nationalteateret (RE11 toward Eidsvoll/Oslo), then T-bane → Lindeberg
-      const [vy, tb] = await Promise.all([
-        fetchDeps(STOPS.skoppum, ['Eidsvoll','Oslo','Lillehammer','Asker','Drammen'], 4),
-        fetchDeps(STOPS.nationalteateret_tbane, ['Lindeberg','Ellingsrudåsen','Mortensrud'], 4)
-      ]);
-      html = renderLeg(vy,'badge-vy','RE11','Skoppum','Nationalteateret');
-      html += `<div class="section-divider"></div>`;
-      html += renderLeg(tb,'badge-tbane','T-bane','Nationalteateret','Lindeberg');
-    }
-    el.innerHTML = html;
-  } catch(e) {
-    el.innerHTML = `<div class="loading">Kunne ikke laste avganger.</div>`;
-  }
-  document.getElementById('refresh-time').textContent = 'Oppdatert ' + new Date().toLocaleTimeString('no-NO',{hour:'2-digit',minute:'2-digit'});
-}
-
-async function loadAll() {
-  WEATHER_LOCS.forEach(loc => fetchWeather(loc).catch(() => {
-    document.getElementById(loc.id).innerHTML = `<div class="card-label">${loc.label}</div><div class="loading">Feil ved lasting</div>`;
-  }));
-  await loadDepartures();
-}
-
-setDir(direction, true);
-detectDir();
-loadAll();
-setInterval(loadAll, 60000);
-</script>
-<script>
-// Oppdatering: sammenligner tidspunktet siden ble publisert med det som ligger på serveren nå
-(function () {
-  const loaded = new Date(document.lastModified).getTime();
-  const version = 'Versjon ' + new Date(loaded).toLocaleString('no-NO', { dateStyle: 'short', timeStyle: 'short' });
-  const $ = id => document.getElementById(id);
-  let ready = false, busy = false, last = 0;
-
-  function show(msg) {
-    $('upd-btn').textContent = busy ? 'Et øyeblikk…' : ready ? 'Oppdater nå' : 'Se etter oppdatering';
-    $('upd-btn').disabled = busy;
-    $('upd-btn').classList.toggle('ready', ready);
-    $('settings-btn').textContent = ready ? '⚙︎ Ny' : '⚙︎';
-    if (msg !== undefined) $('upd-msg').textContent = msg;
-  }
-
-  async function check() {
-    last = Date.now();
-    const r = await fetch('index.html?u=' + Date.now(), { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(20000) });
-    if (!r.ok) throw new Error(r.status);
-    const server = Date.parse(r.headers.get('Last-Modified'));
-    return server > loaded + 1000;
-  }
-
-  async function update() {
-    // Hent ferske kopier inn i nettleserens cache før siden lastes på nytt
-    for (const url of [location.href, 'install-prompt.js']) {
-      const r = await fetch(url, { cache: 'reload' });
-      if (!r.ok) throw new Error(r.status);
-      await r.text();
-    }
-    location.reload();
-  }
-
-  $('upd-btn').onclick = async () => {
-    busy = true; show(ready ? 'Oppdaterer…' : 'Ser etter ny versjon…');
+function closeSearch(place) { $('search').hidden = true; clearTimeout(timer); searchSeq++; const done = pick; pick = null; done?.(place); }
+$('search-cancel').onclick = () => closeSearch(null);
+$('q').oninput = () => {
+  clearTimeout(timer);
+  const q = $('q').value.trim(), mine = ++searchSeq;
+  if (q.length < 3) { $('hits').innerHTML = ''; return; }
+  timer = setTimeout(async () => {
     try {
-      if (ready) return await update();
-      ready = await check();
-      busy = false; show(ready ? 'En ny versjon er klar.' : 'Du har nyeste versjon. ' + version);
-    } catch (e) {
-      busy = false; show('Ingen forbindelse. Prøv igjen når du er på nett.');
-    }
-  };
-  $('settings-btn').onclick = () => { $('settings').hidden = false; show(ready ? 'En ny versjon er klar.' : version); };
-  $('settings-close').onclick = () => { $('settings').hidden = true; };
-  $('settings').onclick = e => { if (e.target === $('settings')) $('settings').hidden = true; };
+      const res = await fetch(`https://api.entur.io/geocoder/v3/autocomplete?q=${encodeURIComponent(q)}&limit=8&lang=no&lat=59.91&lon=10.75&radius=50`, { headers: CLIENT });
+      const json = await res.json();
+      if (mine !== searchSeq) return;
+      hits = json.features.map(f => ({
+        name: f.properties.names.default, label: f.properties.names.display,
+        id: f.properties.layer === 'stopPlace' ? f.properties.id : undefined,
+        lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1]
+      }));
+      $('hits').innerHTML = hits.map((h, i) => `<button class="hit" data-i="${i}">${esc(h.label)}<div class="sub">${h.id ? 'Stoppested' : 'Adresse / sted'}</div></button>`).join('') || '<div class="note">Ingen treff.</div>';
+    } catch (e) { if (mine === searchSeq) $('hits').innerHTML = '<div class="note">Søket feilet. Sjekk nettet.</div>'; }
+  }, 300);
+};
+$('hits').onclick = e => {
+  const b = e.target.closest('.hit'); if (!b) return;
+  const { label, ...place } = hits[+b.dataset.i]; closeSearch(place);
+};
 
-  // Se etter ny versjon ved oppstart, og når appen hentes frem igjen
-  const quiet = () => check().then(n => { if (n) { ready = true; show('En ny versjon er klar.'); } }).catch(() => {});
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !ready && !busy && Date.now() - last > 15 * 60e3) quiet(); });
-  quiet();
-})();
+async function newRoute() {
+  const work = await askPlace('Hvor er det nye kontoret?'); if (!work) return;
+  const name = (prompt('Kall ruten (f.eks. firma eller navn):', work.name) || work.name).slice(0, 30);
+  data.routes.push({ name, home: { ...route().home }, work });
+  data.active = data.routes.length - 1; save(); reload();
+}
+
+function renderEdit() {
+  const r = route();
+  $('route-edit').innerHTML = `<h3>Rute: ${esc(r.name)}</h3>
+    <button class="wide" data-a="home">Hjemme: ${esc(r.home.name)}</button>
+    <button class="wide" data-a="work">Jobb: ${esc(r.work.name)}</button>
+    <button class="wide" data-a="name">Gi nytt navn</button>
+    ${data.routes.length > 1 ? '<button class="wide" data-a="del">Slett ruten</button>' : ''}`;
+}
+$('route-edit').onclick = async e => {
+  const a = e.target.closest('button')?.dataset.a; if (!a) return;
+  const r = route();
+  if (a === 'home' || a === 'work') {
+    const p = await askPlace(a === 'home' ? 'Hvor bor du?' : 'Hvor jobber du?'); if (!p) return;
+    r[a] = p;
+  } else if (a === 'name') {
+    const n = prompt('Nytt navn:', r.name); if (!n) return;
+    r.name = n.slice(0, 30);
+  } else if (confirm(`Slette ruten ${r.name}?`)) {
+    data.routes.splice(data.active, 1); data.active = 0;
+  } else return;
+  save(); renderEdit(); reload();
+};
+$('settings-btn').onclick = () => { renderEdit(); showUpdate(ready ? 'En ny versjon er klar.' : version); $('settings').hidden = false; };
+$('settings-close').onclick = () => { $('settings').hidden = true; };
+
+// ---------- Tema ----------
+const setTheme = dark => document.documentElement.classList.toggle('dark', dark);
+setTheme(store.get('nornar.theme') ? store.get('nornar.theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+$('theme-btn').onclick = () => { const d = !document.documentElement.classList.contains('dark'); setTheme(d); store.set('nornar.theme', d ? 'dark' : 'light'); };
+
+// ---------- Oppdatering av appen ----------
+const loaded = new Date(document.lastModified).getTime();
+const version = 'Versjon ' + new Date(loaded).toLocaleString('no-NO', { dateStyle: 'short', timeStyle: 'short' });
+let ready = false, busy = false, lastCheck = 0;
+function showUpdate(msg) {
+  const b = $('upd-btn');
+  b.textContent = busy ? 'Et øyeblikk…' : ready ? 'Oppdater nå' : 'Se etter oppdatering';
+  b.disabled = busy; b.classList.toggle('ready', ready);
+  $('settings-btn').textContent = ready ? '⚙︎ Ny' : '⚙︎';
+  if (msg !== undefined) $('upd-msg').textContent = msg;
+}
+async function checkUpdate() {
+  lastCheck = Date.now();
+  const r = await fetch('index.html?u=' + Date.now(), { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error(r.status);
+  return Date.parse(r.headers.get('Last-Modified')) > loaded + 1000;
+}
+$('upd-btn').onclick = async () => {
+  busy = true; showUpdate(ready ? 'Oppdaterer…' : 'Ser etter ny versjon…');
+  try {
+    if (ready) {
+      // Hent ferske kopier inn i nettleserens cache før siden lastes på nytt
+      for (const url of [location.href, 'install-prompt.js']) {
+        const r = await fetch(url, { cache: 'reload' });
+        if (!r.ok) throw new Error(r.status);
+        await r.text();
+      }
+      return location.reload();
+    }
+    ready = await checkUpdate(); busy = false;
+    showUpdate(ready ? 'En ny versjon er klar.' : 'Du har nyeste versjon. ' + version);
+  } catch (e) { busy = false; showUpdate('Ingen forbindelse. Prøv igjen når du er på nett.'); }
+};
+const quietCheck = () => checkUpdate().then(n => { if (n) { ready = true; showUpdate('En ny versjon er klar.'); } }).catch(() => {});
+
+// ---------- Start ----------
+setInterval(() => { if (!document.hidden) renderTrips(); }, 15000);
+setInterval(() => { if (!document.hidden) { loadTrips(); loadWeather(); } }, 60000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  loadTrips(); loadWeather();
+  if (!ready && !busy && Date.now() - lastCheck > 15 * 60e3) quietCheck();
+});
+reload(); detectDirection(); quietCheck();
 </script>
 <script src="install-prompt.js"></script>
 </body>
